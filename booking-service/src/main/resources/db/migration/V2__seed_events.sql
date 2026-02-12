@@ -1,6 +1,7 @@
 -- =============================================
 -- Booking Service - V2: Seed Data
 -- Flyway migration
+-- Uses ON CONFLICT DO NOTHING in case Docker init already seeded
 -- =============================================
 
 INSERT INTO events (name, description, event_date, venue, venue_address, total_tickets, price_cents, currency, status, terms_and_conditions, refund_policy) VALUES
@@ -33,4 +34,5 @@ INSERT INTO events (name, description, event_date, venue, venue_address, total_t
     5000, 500000, 'VND', 'ON_SALE',
     'Conference pass includes all keynotes, workshops, and lunch.',
     'Full refund up to 14 days before event. 50% refund up to 7 days before event.'
-);
+)
+ON CONFLICT DO NOTHING;

@@ -54,7 +54,7 @@ CREATE TABLE reservations (
     updated_at TIMESTAMP DEFAULT NOW(),
     expires_at TIMESTAMP,
 
-    user_ip_address INET,
+    user_ip_address VARCHAR(45),
     user_agent TEXT
 );
 

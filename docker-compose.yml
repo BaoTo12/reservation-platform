@@ -117,7 +117,7 @@ services:
       DB_USER: postgres
       DB_PASSWORD: postgres
       DB_NAME: reservation_platform
-      DB_SCHEMA: booking
+      DB_SCHEMA: inventory
       SERVER_PORT: 8081
     depends_on:
       postgres:

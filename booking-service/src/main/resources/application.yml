@@ -25,6 +25,9 @@ spring:
     locations: classpath:db/migration
     schemas: booking
     default-schema: booking
+    baseline-on-migrate: true
+    baseline-version: 0
+    create-schemas: true
   kafka:
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:

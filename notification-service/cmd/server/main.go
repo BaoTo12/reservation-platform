@@ -121,28 +121,36 @@ func (h *notificationHandler) ConsumeClaim(session sarama.ConsumerGroupSession, 
 func (h *notificationHandler) handleNotification(notifType, email, reservationID string, data map[string]interface{}) {
 	eventName, _ := data["event_name"].(string)
 	quantity, _ := data["quantity"].(float64)
+	shortID := shortUUID(reservationID)
 
 	switch notifType {
 	case "RESERVATION_CONFIRMED":
 		log.Printf("📧 → [EMAIL] To: %s | Subject: Booking Confirmed! | Body: Your reservation %s for %s (%d tickets) has been confirmed. Enjoy the event!",
-			email, reservationID[:8], eventName, int(quantity))
+			email, shortID, eventName, int(quantity))
 
 	case "PAYMENT_FAILED":
 		log.Printf("📧 → [EMAIL] To: %s | Subject: Payment Failed | Body: Unfortunately, payment for your reservation %s for %s failed. Your tickets have been released.",
-			email, reservationID[:8], eventName)
+			email, shortID, eventName)
 
 	case "RESERVATION_EXPIRED":
 		log.Printf("📧 → [EMAIL] To: %s | Subject: Reservation Expired | Body: Your reservation %s for %s has expired as payment was not completed in time.",
-			email, reservationID[:8], eventName)
+			email, shortID, eventName)
 
 	default:
-		log.Printf("📧 → [EMAIL] To: %s | Type: %s | Reservation: %s", email, notifType, reservationID[:8])
+		log.Printf("📧 → [EMAIL] To: %s | Type: %s | Reservation: %s", email, notifType, shortID)
 	}
 }
 
 func (h *notificationHandler) handlePaymentResult(status, reservationID string, data map[string]interface{}) {
 	paymentID, _ := data["payment_id"].(string)
-	log.Printf("💰 Payment %s for reservation %s: %s", paymentID, reservationID[:8], status)
+	log.Printf("💰 Payment %s for reservation %s: %s", paymentID, shortUUID(reservationID), status)
+}
+
+func shortUUID(id string) string {
+	if len(id) >= 8 {
+		return id[:8]
+	}
+	return id
 }
 
 func envOr(key, fallback string) string {

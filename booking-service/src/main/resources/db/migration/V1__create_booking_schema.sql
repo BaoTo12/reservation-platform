@@ -1,10 +1,11 @@
 -- =============================================
 -- Booking Service - V1: Initial Schema
 -- Flyway migration
+-- Uses IF NOT EXISTS because Docker init may create tables first
 -- =============================================
 
 -- Events Table
-CREATE TABLE events (
+CREATE TABLE IF NOT EXISTS events (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     description TEXT,
@@ -24,12 +25,11 @@ CREATE TABLE events (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_events_date ON events(event_date);
-CREATE INDEX idx_events_upcoming ON events(event_date) WHERE event_date > NOW();
-CREATE INDEX idx_events_status ON events(status);
+CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date);
+CREATE INDEX IF NOT EXISTS idx_events_status ON events(status);
 
 -- Reservations Table
-CREATE TABLE reservations (
+CREATE TABLE IF NOT EXISTS reservations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id INT NOT NULL REFERENCES events(id),
     user_email VARCHAR(255) NOT NULL,
@@ -42,18 +42,18 @@ CREATE TABLE reservations (
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW(),
     expires_at TIMESTAMP,
-    user_ip_address INET,
+    user_ip_address VARCHAR(45),
     user_agent TEXT
 );
 
-CREATE INDEX idx_reservations_email ON reservations(user_email);
-CREATE INDEX idx_reservations_status ON reservations(status);
-CREATE INDEX idx_reservations_expires ON reservations(expires_at) WHERE status = 'PENDING';
-CREATE INDEX idx_reservations_event ON reservations(event_id);
-CREATE INDEX idx_reservations_idempotency ON reservations(idempotency_key);
+CREATE INDEX IF NOT EXISTS idx_reservations_email ON reservations(user_email);
+CREATE INDEX IF NOT EXISTS idx_reservations_status ON reservations(status);
+CREATE INDEX IF NOT EXISTS idx_reservations_expires ON reservations(expires_at) WHERE status = 'PENDING';
+CREATE INDEX IF NOT EXISTS idx_reservations_event ON reservations(event_id);
+CREATE INDEX IF NOT EXISTS idx_reservations_idempotency ON reservations(idempotency_key);
 
 -- Saga Orchestration Table
-CREATE TABLE saga_orchestration (
+CREATE TABLE IF NOT EXISTS saga_orchestration (
     saga_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     reservation_id UUID NOT NULL REFERENCES reservations(id),
     current_step VARCHAR(50) NOT NULL CHECK (
@@ -72,11 +72,11 @@ CREATE TABLE saga_orchestration (
     completed_at TIMESTAMP
 );
 
-CREATE INDEX idx_saga_reservation ON saga_orchestration(reservation_id);
-CREATE INDEX idx_saga_step ON saga_orchestration(current_step);
+CREATE INDEX IF NOT EXISTS idx_saga_reservation ON saga_orchestration(reservation_id);
+CREATE INDEX IF NOT EXISTS idx_saga_step ON saga_orchestration(current_step);
 
 -- Event Log (Kafka audit trail)
-CREATE TABLE event_log (
+CREATE TABLE IF NOT EXISTS event_log (
     id BIGSERIAL PRIMARY KEY,
     kafka_topic VARCHAR(100) NOT NULL,
     kafka_partition INT,
@@ -87,5 +87,5 @@ CREATE TABLE event_log (
     created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_event_log_aggregate ON event_log(aggregate_id);
-CREATE INDEX idx_event_log_type ON event_log(event_type);
+CREATE INDEX IF NOT EXISTS idx_event_log_aggregate ON event_log(aggregate_id);
+CREATE INDEX IF NOT EXISTS idx_event_log_type ON event_log(event_type);
