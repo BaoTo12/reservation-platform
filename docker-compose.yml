@@ -143,7 +143,8 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
-      INVENTORY_SERVICE_URL: http://inventory-service:8081
+      INVENTORY_GRPC_HOST: inventory-service
+      INVENTORY_GRPC_PORT: 8081
       SERVER_PORT: 8082
     depends_on:
       postgres:
