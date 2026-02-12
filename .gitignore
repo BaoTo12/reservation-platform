@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+*.exe
+*.dll
+*.so
+*.dylib
+target/
+*.jar
+*.class
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+postgres_data/
+redis_data/
+kafka_data/
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# Go
+inventory-service/inventory-service
+api-gateway/api-gateway
+notification-service/notification-service
+
+# Load test results
+loadtest/results/
