@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "inventory-service/internal/pb";
+option java_package = "com.reservation.proto.inventory";
+option java_outer_classname = "InventoryProto";
+
+// InventoryService handles atomic ticket inventory operations
+service InventoryService {
+  // Reserve atomically decrements available tickets for an event
+  rpc Reserve(ReserveRequest) returns (ReserveResponse);
+
+  // Release atomically increments available tickets (rollback/cancellation)
+  rpc Release(ReleaseRequest) returns (ReleaseResponse);
+
+  // GetAvailability returns current available ticket count for an event
+  rpc GetAvailability(GetAvailabilityRequest) returns (GetAvailabilityResponse);
+
+  // HealthCheck returns service health status
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message ReserveRequest {
+  int32 event_id = 1;
+  int32 quantity = 2;
+  string request_id = 3; // trace/correlation ID
+}
+
+message ReserveResponse {
+  bool success = 1;
+  int64 remaining = 2;
+  string error = 3;
+}
+
+message ReleaseRequest {
+  int32 event_id = 1;
+  int32 quantity = 2;
+  string request_id = 3;
+}
+
+message ReleaseResponse {
+  bool success = 1;
+  int64 remaining = 2;
+  string error = 3;
+}
+
+message GetAvailabilityRequest {
+  int32 event_id = 1;
+}
+
+message GetAvailabilityResponse {
+  int32 event_id = 1;
+  int64 available_tickets = 2;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  string service = 1;
+  string status = 2;  // UP or DOWN
+  string redis = 3;
+  string postgres = 4;
+  bool maintenance_mode = 5;
+}
